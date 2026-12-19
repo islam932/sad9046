@@ -31,6 +31,10 @@ final class Prefs {
         return MessageDigest.isEqual(hash(salt, pin).getBytes(), h.getBytes());
     }
 
+    static boolean autoClean(Context c) { return sp(c).getBoolean("autoClean", true); }
+
+    static void setAutoClean(Context c, boolean v) { sp(c).edit().putBoolean("autoClean", v).apply(); }
+
     static boolean modeB(Context c) { return sp(c).getBoolean("modeB", false); }
 
     static void setModeB(Context c, boolean v) { sp(c).edit().putBoolean("modeB", v).apply(); }

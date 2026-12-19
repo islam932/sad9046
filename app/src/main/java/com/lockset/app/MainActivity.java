@@ -112,9 +112,34 @@ public class MainActivity extends Activity {
         // ---------- الوضع B ----------
         col.addView(tv("\nالوضع B: Device Owner (صفر فجوة فعليًا)", 18, 0xFF7CC4FF));
         boolean owner = Locker.isOwner(this);
-        col.addView(tv(owner ? "الحالة: التطبيق Device Owner ✅"
-                : "الحالة: مش Device Owner. نفّذ من الكمبيوتر:\n\nadb shell dpm set-device-owner com.lockset.app/.AdminReceiver",
-                14, Color.WHITE));
+        col.addView(tv(owner ? "الحالة: التطبيق Device Owner ✅" : "الحالة: مش Device Owner ❌",
+                16, Color.WHITE));
+        if (!owner) {
+            col.addView(tv("التفعيل من الموبايل نفسه (محتاج أندرويد 11 أو أحدث وواي فاي):\n"
+                    + "1) شيل حسابات جوجل وسامسونج مؤقتًا من الإعدادات ← الحسابات، وشيل Secure Folder لو موجود.\n"
+                    + "2) نزّل تطبيق LADB.\n"
+                    + "3) فعّل خيارات المطور ثم Wireless debugging.\n"
+                    + "4) في LADB اعمل Pair بالكود، وبعدين الصق الأمر ونفّذه.\n"
+                    + "5) لو ظهر Success ارجع هنا وهتلاقي الحالة اتغيرت.\n"
+                    + "ملحوظة: اعمل الخطوات دي قبل ما تفعّل الوضع A، عشان شاشة الرقم السري مش تظهر فوق الإعدادات.",
+                    14, 0xFF9AA4B2));
+            col.addView(tv("الأمر:\nadb shell dpm set-device-owner com.lockset.app/.AdminReceiver\n(في LADB اكتب من غير كلمة adb: dpm set-device-owner com.lockset.app/.AdminReceiver)",
+                    13, Color.WHITE));
+            col.addView(btn("انسخ الأمر", () -> {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager)
+                        getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("cmd",
+                        "dpm set-device-owner com.lockset.app/.AdminReceiver"));
+                toast("اتنسخ");
+            }));
+            col.addView(btn("افتح خيارات المطور", () -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
+                } catch (Exception e) {
+                    toast("فعّل خيارات المطور من: عن الهاتف ← معلومات البرنامج ← اضغط رقم الإصدار 7 مرات");
+                }
+            }));
+        }
         if (owner) {
             col.addView(btn("قفل الإعدادات بالكامل الآن (إخفاء)", () -> {
                 Prefs.setModeB(this, true);
@@ -139,6 +164,21 @@ public class MainActivity extends Activity {
             }));
         }
 
+        col.addView(tv("\nأدوات", 18, 0xFF7CC4FF));
+        col.addView(btn("التنظيف التلقائي للتطبيقات الحديثة: "
+                + (Prefs.autoClean(this) ? "شغّال" : "مقفول") + " (اضغط للتبديل)", () -> {
+            Prefs.setAutoClean(this, !Prefs.autoClean(this));
+            showMain();
+        }));
+        col.addView(btn("امسح التطبيقات الحديثة الآن (تجربة)", () -> {
+            if (LockService.instance == null) toast("فعّل الخدمة الأول");
+            else LockService.instance.manualCleanup();
+        }));
+        col.addView(btn("تشخيص: آخر النوافذ اللي اتفتحت", () ->
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("آخر النوافذ")
+                        .setMessage(LockService.dump())
+                        .setPositiveButton("تمام", null).show()));
         col.addView(tv("\n", 8, Color.WHITE));
         col.addView(btn("غيّر الرقم السري", () -> {
             authed = false;
